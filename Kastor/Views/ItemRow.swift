@@ -40,13 +40,13 @@ struct ItemRow: View {
         .accessibilityAction(named: Text(L10n.string(.removeItem, language)), remove)
         .background(highlight)
         .overlay(alignment: .leading) {
-            if isSelected {
+            if item.isPinned {
                 Rectangle()
                     .fill(KastorTheme.sageAccent)
                     .frame(width: 3)
-            } else if item.isPinned {
+            } else if isSelected {
                 Rectangle()
-                    .fill(KastorTheme.sageAccent.opacity(0.45))
+                    .fill(KastorTheme.sageAccent.opacity(0.7))
                     .frame(width: 2)
             }
         }
@@ -150,9 +150,9 @@ struct ItemRow: View {
     }
 
     private var highlight: Color {
-        if isSelected { return KastorTheme.surfaceLinen }
         if isHovered { return KastorTheme.surfaceHover }
-        if item.isPinned { return KastorTheme.cardIvory }
+        if isSelected { return KastorTheme.surfaceHover }
+        if item.isPinned { return KastorTheme.surfaceLinen }
         return KastorTheme.canvasCream
     }
 

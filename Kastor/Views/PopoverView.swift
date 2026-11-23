@@ -5,7 +5,6 @@ import SwiftUI
 struct PopoverView: View {
     static let maximumHeight: CGFloat = 460
     private static let width: CGFloat = 352
-    private static let bannerHeight: CGFloat = 48
     private static let searchHeight: CGFloat = 44
     private static let footerHeight: CGFloat = 36
     private static let dividerHeight: CGFloat = 1
@@ -18,6 +17,7 @@ struct PopoverView: View {
     @State private var isSearching = false
     @State private var query = ""
     @State private var selectedID: UUID?
+    @State private var keyboardSelectionActive = false
 
     private var lang: AppLanguage { model.language }
 
@@ -28,9 +28,6 @@ struct PopoverView: View {
 
         ScrollViewReader { scroll in
             VStack(spacing: 0) {
-                headerBanner
-                    .frame(height: Self.bannerHeight)
-
                 history(items)
                     .frame(height: max(0, size.height - chromeHeight))
 
@@ -64,6 +61,7 @@ struct PopoverView: View {
                 isSearching = false
                 query = ""
                 searchFocused = false
+                keyboardSelectionActive = false
                 select(model.entries.first?.id, scroll: scroll)
             }
             .onChange(of: query) {
@@ -88,64 +86,7 @@ struct PopoverView: View {
     }
 
     private static func chromeHeight(isSearching: Bool) -> CGFloat {
-        bannerHeight + footerHeight + dividerHeight + (isSearching ? searchHeight + dividerHeight : 0)
-    }
-
-    private var headerBanner: some View {
-        HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Kastor")
-                    .font(KastorTheme.font(size: 14.5, weight: .bold))
-                    .foregroundStyle(KastorTheme.sageBarFg)
-                Text(
-                    (model.securityMode == .sensitive
-                        ? L10n.string(.securitySensitive, lang)
-                        : L10n.string(.securityNormal, lang)
-                    ).uppercased()
-                )
-                .font(KastorTheme.mono(size: 9.5))
-                .foregroundStyle(KastorTheme.sageBarSubtle)
-            }
-
-            Spacer(minLength: 12)
-
-            Rectangle()
-                .fill(KastorTheme.sageBarDivider)
-                .frame(width: 1, height: 26)
-                .padding(.horizontal, 12)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("\(model.entries.count)")
-                    .font(KastorTheme.font(size: 14.5, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(KastorTheme.sageBarFg)
-                Text(L10n.itemCount(model.entries.count, lang).uppercased())
-                    .font(KastorTheme.mono(size: 9))
-                    .foregroundStyle(KastorTheme.sageBarSubtle)
-                    .lineLimit(1)
-            }
-
-            if model.pinnedCount > 0 {
-                Rectangle()
-                    .fill(KastorTheme.sageBarDivider)
-                    .frame(width: 1, height: 26)
-                    .padding(.horizontal, 12)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("\(model.pinnedCount)")
-                        .font(KastorTheme.font(size: 14.5, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(KastorTheme.sageBarFg)
-                    Text(L10n.string(.pinnedLabel, lang).uppercased())
-                        .font(KastorTheme.mono(size: 9))
-                        .foregroundStyle(KastorTheme.sageBarSubtle)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(KastorTheme.sageBarBg)
+        footerHeight + dividerHeight + (isSearching ? searchHeight + dividerHeight : 0)
     }
 
     private var searchField: some View {
@@ -213,7 +154,7 @@ struct PopoverView: View {
                         }
                         ItemRow(
                             item: item,
-                            isSelected: item.id == selectedID,
+                            isSelected: keyboardSelectionActive && item.id == selectedID,
                             language: lang,
                             sessionID: model.popoverSessionID,
                             loadImageData: { model.loadImageData(for: item.id) },
@@ -306,6 +247,7 @@ struct PopoverView: View {
     private func moveSelection(by offset: Int, scroll: ScrollViewProxy) {
         let items = model.search(query)
         guard !items.isEmpty else { return }
+        keyboardSelectionActive = true
         let index = items.firstIndex { $0.id == selectedID }
         let nextIndex = index.map { min(max($0 + offset, 0), items.count - 1) } ?? 0
         select(items[nextIndex].id, scroll: scroll)
