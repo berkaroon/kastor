@@ -15,6 +15,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         super.init()
         popover.behavior = .transient
         popover.delegate = self
+        popover.appearance = NSAppearance(named: .aqua)
         hostingController.sizingOptions = []
         popover.contentViewController = hostingController
 

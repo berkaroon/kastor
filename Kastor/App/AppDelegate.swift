@@ -53,7 +53,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             let controller = NSHostingController(rootView: SettingsView().environment(model))
             let window = NSWindow(contentViewController: controller)
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.backgroundColor = KastorTheme.surfaceNSColor
+            window.appearance = NSAppearance(named: .aqua)
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window

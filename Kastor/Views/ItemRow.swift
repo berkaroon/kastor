@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ItemRow: View {
-    static let height: CGFloat = 42
+    static let height: CGFloat = 46
 
     let item: ClipboardItem
     let isSelected: Bool
@@ -23,10 +23,10 @@ struct ItemRow: View {
     var body: some View {
         Button(action: copy) {
             label
-                .font(.system(size: 13))
+                .font(.system(size: 13, weight: isSelected ? .medium : .regular))
                 .foregroundStyle(KastorTheme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 8)
+                .padding(.leading, 14)
                 .padding(.trailing, trailingPadding)
                 .frame(height: Self.height)
                 .contentShape(Rectangle())
@@ -38,7 +38,18 @@ struct ItemRow: View {
             togglePin
         )
         .accessibilityAction(named: Text(L10n.string(.removeItem, language)), remove)
-        .background(highlight, in: RoundedRectangle(cornerRadius: 6))
+        .background(highlight)
+        .overlay(alignment: .leading) {
+            if isSelected {
+                Rectangle()
+                    .fill(KastorTheme.accent)
+                    .frame(width: 3)
+            } else if item.isPinned {
+                Rectangle()
+                    .fill(KastorTheme.accent.opacity(0.42))
+                    .frame(width: 2)
+            }
+        }
         .overlay(alignment: .trailing) {
             trailingAccessory
         }
@@ -56,19 +67,23 @@ struct ItemRow: View {
     }
 
     private var trailingPadding: CGFloat {
-        if isHovered { return 56 }
-        return item.isPinned ? 26 : 10
+        if isHovered { return 62 }
+        return item.isPinned ? 30 : 12
     }
 
     @ViewBuilder
     private var trailingAccessory: some View {
         if isHovered {
-            HStack(spacing: 2) {
+            HStack(spacing: 4) {
                 Button(action: remove) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 13))
-                        .foregroundStyle(isRemoveHovered ? KastorTheme.ink : KastorTheme.secondaryInk)
-                        .frame(width: 22, height: 22)
+                    Image(systemName: "trash")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(isRemoveHovered ? KastorTheme.destructive : KastorTheme.secondaryInk)
+                        .frame(width: 24, height: 24)
+                        .background(
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(isRemoveHovered ? KastorTheme.destructive.opacity(0.12) : Color.clear)
+                        )
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -81,12 +96,16 @@ struct ItemRow: View {
 
                 Button(action: togglePin) {
                     Image(systemName: item.isPinned ? "pin.fill" : "pin")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(item.isPinned || isPinHovered ? KastorTheme.accent : KastorTheme.secondaryInk)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(
+                            isPinHovered
+                                ? KastorTheme.accentInk
+                                : (item.isPinned ? KastorTheme.accent : KastorTheme.secondaryInk)
+                        )
                         .frame(width: 24, height: 24)
                         .background(
-                            RoundedRectangle(cornerRadius: 5)
-                                .fill(isPinHovered ? KastorTheme.accent.opacity(0.14) : Color.clear)
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(isPinHovered ? KastorTheme.accent : (item.isPinned ? KastorTheme.accent.opacity(0.12) : Color.clear))
                         )
                         .contentShape(Rectangle())
                 }
@@ -98,13 +117,13 @@ struct ItemRow: View {
                     updateCursor()
                 }
             }
-            .padding(.trailing, 4)
+            .padding(.trailing, 8)
         } else if item.isPinned {
             Image(systemName: "pin.fill")
-                .font(.system(size: 10.5))
-                .foregroundStyle(KastorTheme.accent.opacity(0.85))
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(KastorTheme.accent)
                 .accessibilityLabel(L10n.string(.pinnedLabel, language))
-                .padding(.trailing, 8)
+                .padding(.trailing, 12)
         }
     }
 
@@ -116,11 +135,18 @@ struct ItemRow: View {
                 .lineLimit(2)
                 .truncationMode(.middle)
         case .image:
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 ImageThumbnail(itemID: item.id, sessionID: sessionID, loadData: loadImageData)
                     .accessibilityHidden(true)
-                Text(L10n.string(.historyImage, language))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.string(.historyImage, language))
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(KastorTheme.ink)
+                        .lineLimit(1)
+                    Text("PNG")
+                        .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                        .foregroundStyle(KastorTheme.secondaryInk)
+                }
             }
         }
     }
@@ -129,7 +155,7 @@ struct ItemRow: View {
         if isSelected { return KastorTheme.selectedFill }
         if isHovered { return KastorTheme.hoverFill }
         if item.isPinned { return KastorTheme.pinnedFill }
-        return .clear
+        return KastorTheme.surface
     }
 
     private func updateCursor() {
@@ -165,12 +191,17 @@ private struct ImageThumbnail: View {
                     .scaledToFit()
             } else {
                 Image(systemName: "photo")
+                    .font(.system(size: 12))
                     .foregroundStyle(KastorTheme.secondaryInk)
             }
         }
-        .frame(width: 50, height: 32)
-        .background(KastorTheme.ink.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .frame(width: 48, height: 30)
+        .background(KastorTheme.cardSurface)
+        .overlay(
+            RoundedRectangle(cornerRadius: 2)
+                .stroke(KastorTheme.divider, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 2))
         .task(id: TaskKey(itemID: itemID, sessionID: sessionID)) {
             let pngData = loadData()
             guard let pngData else {
