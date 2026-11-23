@@ -1,43 +1,99 @@
 import AppKit
 import SwiftUI
 
+/// Adobe Color Warm Cream & OLED Dark Pastel Harmony design tokens ported from Sentor.
 enum KastorTheme {
-    // Botanical Swiss-Editorial Palette
-    static let paperHex = "#F7F9F5"
-    static let forestBannerHex = "#243E21"
-    static let sageAccentHex = "#497A57"
+    private static let themeDefaultsKey = "kastor.themeMode"
 
-    static let surface = Color(red: 247.0 / 255.0, green: 249.0 / 255.0, blue: 245.0 / 255.0)
-    static let cardSurface = Color(red: 253.0 / 255.0, green: 253.0 / 255.0, blue: 252.0 / 255.0)
-    static let subtleSurface = Color(red: 241.0 / 255.0, green: 244.0 / 255.0, blue: 239.0 / 255.0)
+    static var current: AppThemeMode {
+        get {
+            if let raw = UserDefaults.standard.string(forKey: themeDefaultsKey),
+               let mode = AppThemeMode(rawValue: raw) {
+                return mode
+            }
+            return .creamLight
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: themeDefaultsKey)
+        }
+    }
 
-    // Signature Dark Forest Banner (#243E21)
-    static let forestBanner = Color(red: 36.0 / 255.0, green: 62.0 / 255.0, blue: 33.0 / 255.0)
-    static let forestBannerInk = Color(red: 248.0 / 255.0, green: 249.0 / 255.0, blue: 245.0 / 255.0)
-    static let forestBannerMuted = Color(red: 149.0 / 255.0, green: 160.0 / 255.0, blue: 147.0 / 255.0)
-    static let forestBannerDivider = Color(red: 248.0 / 255.0, green: 249.0 / 255.0, blue: 245.0 / 255.0).opacity(0.18)
+    static func setTheme(_ mode: AppThemeMode) {
+        current = mode
+    }
 
-    // Botanical Forest Accent (#497A57)
-    static let accent = Color(red: 73.0 / 255.0, green: 122.0 / 255.0, blue: 87.0 / 255.0)
-    static let accentPressed = Color(red: 57.0 / 255.0, green: 98.0 / 255.0, blue: 69.0 / 255.0)
-    static let accentInk = Color(red: 253.0 / 255.0, green: 253.0 / 255.0, blue: 252.0 / 255.0)
+    static var isDarkMode: Bool { current == .oledDark }
+    private static var isDark: Bool { isDarkMode }
 
-    // Ink & Hairlines
-    static let ink = Color(red: 29.0 / 255.0, green: 43.0 / 255.0, blue: 27.0 / 255.0)
-    static let secondaryInk = Color(red: 107.0 / 255.0, green: 121.0 / 255.0, blue: 105.0 / 255.0)
-    static let divider = Color(red: 218.0 / 255.0, green: 226.0 / 255.0, blue: 215.0 / 255.0)
-    static let strongBorder = Color(red: 46.0 / 255.0, green: 66.0 / 255.0, blue: 43.0 / 255.0).opacity(0.62)
+    // MARK: - Swiss Sage Neutral Surfaces
+    static var canvasCream: Color { isDark ? Color(hex: 0x000000) : Color(hex: 0xF5F7F3) }
+    static var cardIvory: Color { isDark ? Color(hex: 0x080B08) : Color(hex: 0xFCFDFB) }
+    static var surfaceLinen: Color { isDark ? Color(hex: 0x101711) : Color(hex: 0xE4ECE0) }
+    static var surfaceHover: Color { isDark ? Color(hex: 0x182219) : Color(hex: 0xD6E2D1) }
+    static var borderWarm: Color { isDark ? Color(hex: 0x243025) : Color(hex: 0xC4D1BE) }
+    static var gridStrong: Color { isDark ? Color(hex: 0x425A45) : Color(hex: 0x1C3018) }
 
-    // Row States
-    static let selectedFill = Color(red: 230.0 / 255.0, green: 238.0 / 255.0, blue: 228.0 / 255.0)
-    static let hoverFill = Color(red: 239.0 / 255.0, green: 244.0 / 255.0, blue: 237.0 / 255.0)
-    static let pinnedFill = Color(red: 242.0 / 255.0, green: 246.0 / 255.0, blue: 240.0 / 255.0)
+    // MARK: - Pine & Sage Ink Hierarchy
+    static var textCharcoal: Color { isDark ? Color(hex: 0xF2F6F0) : Color(hex: 0x1C3018) }
+    static var textMuted: Color { isDark ? Color(hex: 0x8C9E8A) : Color(hex: 0x52644E) }
+    static var textSubtle: Color { isDark ? Color(hex: 0x5E6E5C) : Color(hex: 0x7A8C75) }
 
-    // Semantic
-    static let destructive = Color(red: 164.0 / 255.0, green: 56.0 / 255.0, blue: 48.0 / 255.0)
-    static let cornerRadius: CGFloat = 3
+    // MARK: - Swiss Sage Accents & Stats Bar
+    static var sageAccent: Color { isDark ? Color(hex: 0x3D6E49) : Color(hex: 0x3A6845) }
+    static var sageAccentFg: Color { Color(hex: 0xFCF8F4) }
+    static var sageBarBg: Color { isDark ? Color(hex: 0x0B120C) : Color(hex: 0x1C3018) }
+    static var sageBarFg: Color { Color(hex: 0xF5F8F3) }
+    static var sageBarSubtle: Color { isDark ? Color(hex: 0x8AA387) : Color(hex: 0xA8BEA3) }
+    static var sageBarDivider: Color { sageBarFg.opacity(0.22) }
 
-    static let surfaceNSColor = NSColor(srgbRed: 247.0 / 255.0, green: 249.0 / 255.0, blue: 245.0 / 255.0, alpha: 1.0)
+    // MARK: - Harmonized Pastel Status Accents
+    static var copySageBg: Color { isDark ? Color(hex: 0x182417) : Color(hex: 0xE4ECE0) }
+    static var copySageFg: Color { isDark ? Color(hex: 0xA8C9A3) : Color(hex: 0x2E5638) }
+
+    static var deleteRoseBg: Color { isDark ? Color(hex: 0x2A161A) : Color(hex: 0xF4DCE0) }
+    static var deleteRoseFg: Color { isDark ? Color(hex: 0xE4A3AE) : Color(hex: 0x863B48) }
+
+    static var accentWarm: Color { isDark ? Color(hex: 0x4A7E56) : Color(hex: 0x3A6845) }
+
+    // MARK: - AppKit Window / Popover Surfaces
+    static var canvasCreamNSColor: NSColor {
+        isDark
+            ? NSColor(srgbRed: 0.0, green: 0.0, blue: 0.0, alpha: 1.0)
+            : NSColor(srgbRed: 0xF5 / 255.0, green: 0xF7 / 255.0, blue: 0xF3 / 255.0, alpha: 1.0)
+    }
+
+    // MARK: - Typography (Helvetica with SF Pro fallback)
+    static let isHelveticaAvailable: Bool = {
+        NSFont(name: "Helvetica", size: 13) != nil
+    }()
+
+    static func font(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        if isHelveticaAvailable {
+            switch weight {
+            case .bold, .heavy, .black, .semibold:
+                return .custom("Helvetica-Bold", size: size)
+            default:
+                return .custom("Helvetica", size: size)
+            }
+        }
+        return .system(size: size, weight: weight, design: .default)
+    }
+
+    static func mono(size: CGFloat) -> Font {
+        .system(size: size, weight: .regular, design: .monospaced)
+    }
+}
+
+extension Color {
+    init(hex: UInt, alpha: Double = 1.0) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255.0,
+            green: Double((hex >> 8) & 0xFF) / 255.0,
+            blue: Double(hex & 0xFF) / 255.0,
+            opacity: alpha
+        )
+    }
 }
 
 struct KastorCheckbox: View {
@@ -50,22 +106,23 @@ struct KastorCheckbox: View {
         } label: {
             HStack(spacing: 8) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(isOn ? KastorTheme.accent : KastorTheme.cardSurface)
-                        .frame(width: 15, height: 15)
+                    Rectangle()
+                        .fill(isOn ? KastorTheme.sageAccent : KastorTheme.cardIvory)
+                        .frame(width: 16, height: 16)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 2)
-                                .stroke(isOn ? KastorTheme.accent : KastorTheme.strongBorder, lineWidth: 1)
+                            Rectangle()
+                                .stroke(isOn ? KastorTheme.sageAccent : KastorTheme.gridStrong, lineWidth: 1.2)
                         )
                     if isOn {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 9.5, weight: .bold))
-                            .foregroundStyle(KastorTheme.accentInk)
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(KastorTheme.sageAccentFg)
                     }
                 }
                 Text(label)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(KastorTheme.ink)
+                    .font(KastorTheme.font(size: 13.5, weight: .semibold))
+                    .foregroundStyle(KastorTheme.textCharcoal)
+                    .lineLimit(1)
             }
             .contentShape(Rectangle())
         }
@@ -73,19 +130,22 @@ struct KastorCheckbox: View {
     }
 }
 
-struct KastorPrimaryButtonStyle: ButtonStyle {
-    var color: Color = KastorTheme.accent
+struct KastorActionButtonStyle: ButtonStyle {
+    var bg: Color = KastorTheme.sageAccent
+    var fg: Color = KastorTheme.sageAccentFg
+    var border: Color? = nil
     var isDisabled: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(KastorTheme.accentInk)
+            .font(KastorTheme.font(size: 12.5, weight: .bold))
+            .foregroundStyle(isDisabled ? fg.opacity(0.6) : fg)
             .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: KastorTheme.cornerRadius)
-                    .fill(isDisabled ? color.opacity(0.42) : (configuration.isPressed ? color.opacity(0.84) : color))
+            .frame(height: 34)
+            .background(isDisabled ? bg.opacity(0.45) : (configuration.isPressed ? bg.opacity(0.82) : bg))
+            .overlay(
+                Rectangle()
+                    .stroke(border ?? Color.clear, lineWidth: border == nil ? 0 : 1)
             )
     }
 }

@@ -23,8 +23,8 @@ struct ItemRow: View {
     var body: some View {
         Button(action: copy) {
             label
-                .font(.system(size: 13, weight: isSelected ? .medium : .regular))
-                .foregroundStyle(KastorTheme.ink)
+                .font(KastorTheme.font(size: 13, weight: isSelected ? .bold : .regular))
+                .foregroundStyle(KastorTheme.textCharcoal)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, 14)
                 .padding(.trailing, trailingPadding)
@@ -42,11 +42,11 @@ struct ItemRow: View {
         .overlay(alignment: .leading) {
             if isSelected {
                 Rectangle()
-                    .fill(KastorTheme.accent)
+                    .fill(KastorTheme.sageAccent)
                     .frame(width: 3)
             } else if item.isPinned {
                 Rectangle()
-                    .fill(KastorTheme.accent.opacity(0.42))
+                    .fill(KastorTheme.sageAccent.opacity(0.45))
                     .frame(width: 2)
             }
         }
@@ -78,12 +78,9 @@ struct ItemRow: View {
                 Button(action: remove) {
                     Image(systemName: "trash")
                         .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(isRemoveHovered ? KastorTheme.destructive : KastorTheme.secondaryInk)
+                        .foregroundStyle(isRemoveHovered ? KastorTheme.deleteRoseFg : KastorTheme.textMuted)
                         .frame(width: 24, height: 24)
-                        .background(
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(isRemoveHovered ? KastorTheme.destructive.opacity(0.12) : Color.clear)
-                        )
+                        .background(isRemoveHovered ? KastorTheme.deleteRoseBg : Color.clear)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -99,13 +96,14 @@ struct ItemRow: View {
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(
                             isPinHovered
-                                ? KastorTheme.accentInk
-                                : (item.isPinned ? KastorTheme.accent : KastorTheme.secondaryInk)
+                                ? KastorTheme.sageAccentFg
+                                : (item.isPinned ? KastorTheme.sageAccent : KastorTheme.textMuted)
                         )
                         .frame(width: 24, height: 24)
                         .background(
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(isPinHovered ? KastorTheme.accent : (item.isPinned ? KastorTheme.accent.opacity(0.12) : Color.clear))
+                            isPinHovered
+                                ? KastorTheme.sageAccent
+                                : (item.isPinned ? KastorTheme.surfaceLinen : Color.clear)
                         )
                         .contentShape(Rectangle())
                 }
@@ -121,7 +119,7 @@ struct ItemRow: View {
         } else if item.isPinned {
             Image(systemName: "pin.fill")
                 .font(.system(size: 10.5, weight: .semibold))
-                .foregroundStyle(KastorTheme.accent)
+                .foregroundStyle(KastorTheme.sageAccent)
                 .accessibilityLabel(L10n.string(.pinnedLabel, language))
                 .padding(.trailing, 12)
         }
@@ -140,22 +138,22 @@ struct ItemRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.string(.historyImage, language))
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundStyle(KastorTheme.ink)
+                        .font(KastorTheme.font(size: 12.5, weight: .bold))
+                        .foregroundStyle(KastorTheme.textCharcoal)
                         .lineLimit(1)
                     Text("PNG")
-                        .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                        .foregroundStyle(KastorTheme.secondaryInk)
+                        .font(KastorTheme.mono(size: 9.5))
+                        .foregroundStyle(KastorTheme.textMuted)
                 }
             }
         }
     }
 
     private var highlight: Color {
-        if isSelected { return KastorTheme.selectedFill }
-        if isHovered { return KastorTheme.hoverFill }
-        if item.isPinned { return KastorTheme.pinnedFill }
-        return KastorTheme.surface
+        if isSelected { return KastorTheme.surfaceLinen }
+        if isHovered { return KastorTheme.surfaceHover }
+        if item.isPinned { return KastorTheme.cardIvory }
+        return KastorTheme.canvasCream
     }
 
     private func updateCursor() {
@@ -192,16 +190,15 @@ private struct ImageThumbnail: View {
             } else {
                 Image(systemName: "photo")
                     .font(.system(size: 12))
-                    .foregroundStyle(KastorTheme.secondaryInk)
+                    .foregroundStyle(KastorTheme.textMuted)
             }
         }
         .frame(width: 48, height: 30)
-        .background(KastorTheme.cardSurface)
+        .background(KastorTheme.cardIvory)
         .overlay(
-            RoundedRectangle(cornerRadius: 2)
-                .stroke(KastorTheme.divider, lineWidth: 1)
+            Rectangle()
+                .stroke(KastorTheme.borderWarm, lineWidth: 1)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 2))
         .task(id: TaskKey(itemID: itemID, sessionID: sessionID)) {
             let pngData = loadData()
             guard let pngData else {

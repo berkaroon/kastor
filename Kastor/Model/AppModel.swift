@@ -26,11 +26,13 @@ final class AppModel {
     var closePopover: (() -> Void)?
     var openSettings: ((SettingsTab) -> Void)?
     var onLanguageChange: ((AppLanguage) -> Void)?
+    var onThemeChange: ((AppThemeMode) -> Void)?
 
     private(set) var historySize: Int
     private(set) var securityMode: SecurityMode
     private(set) var autoDelete24Hours: Bool
     private(set) var language: AppLanguage
+    private(set) var themeMode: AppThemeMode
 
     var entries: [ClipboardItem] { store.entries }
     var pinnedCount: Int { store.entries.reduce(into: 0) { if $1.isPinned { $0 += 1 } } }
@@ -41,11 +43,14 @@ final class AppModel {
         let initialSecurity = preferences.securityMode
         let initialAutoDelete = preferences.autoDelete24Hours
         let initialLanguage = preferences.language
+        let initialTheme = preferences.themeMode
 
         self.historySize = initialSize
         self.securityMode = initialSecurity
         self.autoDelete24Hours = initialAutoDelete
         self.language = initialLanguage
+        self.themeMode = initialTheme
+        KastorTheme.setTheme(initialTheme)
         self.store = HistoryStore(
             limit: initialSize,
             autoDelete24Hours: initialAutoDelete,
@@ -156,6 +161,14 @@ final class AppModel {
         language = newLanguage
         preferences.language = newLanguage
         onLanguageChange?(newLanguage)
+    }
+
+    func setThemeMode(_ mode: AppThemeMode) {
+        guard mode != themeMode else { return }
+        themeMode = mode
+        preferences.themeMode = mode
+        KastorTheme.setTheme(mode)
+        onThemeChange?(mode)
     }
 
     func releaseTransientMemory() {

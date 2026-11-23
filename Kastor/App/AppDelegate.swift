@@ -17,6 +17,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.statusBar?.updateLocalization()
             self?.settingsWindow?.title = L10n.string(.settingsTitle, lang)
         }
+        model.onThemeChange = { [weak self] mode in
+            self?.applyTheme(mode)
+        }
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(refreshRetention), name: NSWorkspace.didWakeNotification, object: nil
         )
@@ -56,14 +59,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
-            window.backgroundColor = KastorTheme.surfaceNSColor
-            window.appearance = NSAppearance(named: .aqua)
+            window.backgroundColor = KastorTheme.canvasCreamNSColor
+            window.appearance = NSAppearance(named: model.themeMode == .oledDark ? .darkAqua : .aqua)
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window
         }
+        applyTheme(model.themeMode)
         settingsWindow?.title = L10n.string(.settingsTitle, model.language)
         NSApp.activate()
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    private func applyTheme(_ mode: AppThemeMode) {
+        let appearance = NSAppearance(named: mode == .oledDark ? .darkAqua : .aqua)
+        settingsWindow?.appearance = appearance
+        settingsWindow?.backgroundColor = KastorTheme.canvasCreamNSColor
+        statusBar?.updateTheme(mode)
     }
 }

@@ -6,7 +6,7 @@ struct PopoverView: View {
     static let maximumHeight: CGFloat = 460
     private static let width: CGFloat = 352
     private static let bannerHeight: CGFloat = 48
-    private static let searchHeight: CGFloat = 42
+    private static let searchHeight: CGFloat = 44
     private static let footerHeight: CGFloat = 36
     private static let dividerHeight: CGFloat = 1
 
@@ -36,23 +36,24 @@ struct PopoverView: View {
 
                 if isSearching {
                     Rectangle()
-                        .fill(KastorTheme.divider)
+                        .fill(KastorTheme.borderWarm)
                         .frame(height: Self.dividerHeight)
                     searchField
                         .frame(height: Self.searchHeight)
                 }
 
                 Rectangle()
-                    .fill(KastorTheme.divider)
+                    .fill(KastorTheme.borderWarm)
                     .frame(height: Self.dividerHeight)
 
                 footer(scroll: scroll)
                     .frame(height: Self.footerHeight)
             }
             .frame(width: size.width, height: size.height)
-            .background(KastorTheme.surface)
-            .foregroundStyle(KastorTheme.ink)
-            .preferredColorScheme(.light)
+            .background(KastorTheme.canvasCream)
+            .foregroundStyle(KastorTheme.textCharcoal)
+            .id(model.themeMode)
+            .preferredColorScheme(model.themeMode == .oledDark ? .dark : .light)
             .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
             .background {
                 PopoverKeyMonitor { handleKey($0, scroll: scroll) }
@@ -94,71 +95,70 @@ struct PopoverView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Kastor")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(KastorTheme.forestBannerInk)
+                    .font(KastorTheme.font(size: 14.5, weight: .bold))
+                    .foregroundStyle(KastorTheme.sageBarFg)
                 Text(
                     (model.securityMode == .sensitive
                         ? L10n.string(.securitySensitive, lang)
                         : L10n.string(.securityNormal, lang)
                     ).uppercased()
                 )
-                .font(.system(size: 9, weight: .semibold))
-                .tracking(0.8)
-                .foregroundStyle(KastorTheme.forestBannerMuted)
+                .font(KastorTheme.mono(size: 9.5))
+                .foregroundStyle(KastorTheme.sageBarSubtle)
             }
 
             Spacer(minLength: 12)
 
             Rectangle()
-                .fill(KastorTheme.forestBannerDivider)
+                .fill(KastorTheme.sageBarDivider)
                 .frame(width: 1, height: 26)
                 .padding(.horizontal, 12)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(model.entries.count)")
-                    .font(.system(size: 14, weight: .bold).monospacedDigit())
-                    .foregroundStyle(KastorTheme.forestBannerInk)
+                    .font(KastorTheme.font(size: 14.5, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(KastorTheme.sageBarFg)
                 Text(L10n.itemCount(model.entries.count, lang).uppercased())
-                    .font(.system(size: 8.5, weight: .semibold))
-                    .tracking(0.6)
-                    .foregroundStyle(KastorTheme.forestBannerMuted)
+                    .font(KastorTheme.mono(size: 9))
+                    .foregroundStyle(KastorTheme.sageBarSubtle)
                     .lineLimit(1)
             }
 
             if model.pinnedCount > 0 {
                 Rectangle()
-                    .fill(KastorTheme.forestBannerDivider)
+                    .fill(KastorTheme.sageBarDivider)
                     .frame(width: 1, height: 26)
                     .padding(.horizontal, 12)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(model.pinnedCount)")
-                        .font(.system(size: 14, weight: .bold).monospacedDigit())
-                        .foregroundStyle(KastorTheme.forestBannerInk)
+                        .font(KastorTheme.font(size: 14.5, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(KastorTheme.sageBarFg)
                     Text(L10n.string(.pinnedLabel, lang).uppercased())
-                        .font(.system(size: 8.5, weight: .semibold))
-                        .tracking(0.6)
-                        .foregroundStyle(KastorTheme.forestBannerMuted)
+                        .font(KastorTheme.mono(size: 9))
+                        .foregroundStyle(KastorTheme.sageBarSubtle)
                         .lineLimit(1)
                 }
             }
         }
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(KastorTheme.forestBanner)
+        .background(KastorTheme.sageBarBg)
     }
 
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 11.5, weight: .medium))
-                .foregroundStyle(KastorTheme.secondaryInk)
+                .foregroundStyle(KastorTheme.textMuted)
                 .accessibilityHidden(true)
 
             TextField(L10n.string(.searchPlaceholder, lang), text: $query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
-                .foregroundStyle(KastorTheme.ink)
+                .font(KastorTheme.font(size: 12.5))
+                .foregroundStyle(KastorTheme.textCharcoal)
                 .focused($searchFocused)
                 .onAppear { searchFocused = true }
 
@@ -167,8 +167,8 @@ struct PopoverView: View {
                     query = ""
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(KastorTheme.secondaryInk)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(KastorTheme.textMuted)
                         .frame(width: 18, height: 18)
                         .contentShape(Rectangle())
                 }
@@ -176,26 +176,26 @@ struct PopoverView: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(KastorTheme.cardSurface, in: RoundedRectangle(cornerRadius: 2))
+        .frame(height: 30)
+        .background(KastorTheme.cardIvory)
         .overlay(
-            RoundedRectangle(cornerRadius: 2)
-                .stroke(KastorTheme.strongBorder, lineWidth: 1)
+            Rectangle()
+                .stroke(KastorTheme.gridStrong, lineWidth: 1)
         )
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(KastorTheme.surface)
+        .padding(.vertical, 7)
+        .background(KastorTheme.canvasCream)
     }
 
     @ViewBuilder
     private func history(_ items: [ClipboardItem]) -> some View {
         if items.isEmpty {
             Text(model.entries.isEmpty ? L10n.string(.historyEmpty, lang) : L10n.string(.searchEmpty, lang))
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(KastorTheme.secondaryInk)
+                .font(KastorTheme.font(size: 12.5))
+                .foregroundStyle(KastorTheme.textMuted)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(KastorTheme.surface)
+                .background(KastorTheme.canvasCream)
         } else {
             let firstUnpinnedID = items.first { !$0.isPinned }?.id
             let hasPinned = items.contains(where: \.isPinned)
@@ -206,8 +206,8 @@ struct PopoverView: View {
                             Rectangle()
                                 .fill(
                                     hasPinned && item.id == firstUnpinnedID
-                                        ? KastorTheme.accent.opacity(0.45)
-                                        : KastorTheme.divider
+                                        ? KastorTheme.sageAccent.opacity(0.45)
+                                        : KastorTheme.borderWarm
                                 )
                                 .frame(height: Self.dividerHeight)
                         }
@@ -225,15 +225,15 @@ struct PopoverView: View {
                     }
                 }
             }
-            .background(KastorTheme.surface)
+            .background(KastorTheme.canvasCream)
         }
     }
 
     private func footer(scroll: ScrollViewProxy) -> some View {
         HStack(spacing: 6) {
             Text(L10n.itemCount(model.entries.count, lang))
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundStyle(KastorTheme.secondaryInk)
+                .font(KastorTheme.mono(size: 11))
+                .foregroundStyle(KastorTheme.textMuted)
 
             Spacer()
 
@@ -243,12 +243,9 @@ struct PopoverView: View {
                 } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(isSearching ? KastorTheme.accentInk : KastorTheme.ink)
+                        .foregroundStyle(isSearching ? KastorTheme.sageAccentFg : KastorTheme.textCharcoal)
                         .frame(width: 24, height: 24)
-                        .background(
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(isSearching ? KastorTheme.accent : Color.clear)
-                        )
+                        .background(isSearching ? KastorTheme.sageAccent : Color.clear)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -275,7 +272,7 @@ struct PopoverView: View {
                 } label: {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(KastorTheme.ink)
+                        .foregroundStyle(KastorTheme.textCharcoal)
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                         .accessibilityLabel(L10n.string(.historyOptions, lang))
@@ -286,7 +283,7 @@ struct PopoverView: View {
             }
         }
         .padding(.horizontal, 14)
-        .background(KastorTheme.surface)
+        .background(KastorTheme.canvasCream)
     }
 
     private func toggleSearch(scroll: ScrollViewProxy) {

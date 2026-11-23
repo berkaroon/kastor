@@ -66,6 +66,9 @@ enum L10nKey: String, CaseIterable {
     case cancel
     case deleteAction
     case pinnedLabel
+    case settingsAppearance
+    case themeCreamLight
+    case themeOledDark
 }
 
 enum L10n {
@@ -74,6 +77,13 @@ enum L10n {
             return value
         }
         return translations[key]?[.en] ?? key.rawValue
+    }
+
+    static func themeName(_ mode: AppThemeMode, _ lang: AppLanguage) -> String {
+        switch mode {
+        case .creamLight: return string(.themeCreamLight, lang)
+        case .oledDark: return string(.themeOledDark, lang)
+        }
     }
 
     static func itemCount(_ count: Int, _ lang: AppLanguage) -> String {
@@ -698,6 +708,48 @@ enum L10n {
             .ko: "고정됨",
             .ru: "Закреплено",
             .ar: "مثبت",
+        ],
+        .settingsAppearance: [
+            .en: "Appearance",
+            .tr: "Görünüm",
+            .es: "Apariencia",
+            .fr: "Apparence",
+            .de: "Erscheinungsbild",
+            .it: "Aspetto",
+            .pt: "Aparência",
+            .ja: "外観",
+            .zh: "外观",
+            .ko: "화면 모드",
+            .ru: "Оформление",
+            .ar: "المظهر",
+        ],
+        .themeCreamLight: [
+            .en: "Cream Light",
+            .tr: "Krem Açık",
+            .es: "Crema Claro",
+            .fr: "Crème Clair",
+            .de: "Creme Hell",
+            .it: "Crema Chiaro",
+            .pt: "Creme Claro",
+            .ja: "クリームライト",
+            .zh: "奶油浅色",
+            .ko: "크림 라이트",
+            .ru: "Кремовая светлая",
+            .ar: "كريمي فاتح",
+        ],
+        .themeOledDark: [
+            .en: "OLED Dark",
+            .tr: "OLED Koyu",
+            .es: "OLED Oscuro",
+            .fr: "OLED Sombre",
+            .de: "OLED Dunkel",
+            .it: "OLED Scuro",
+            .pt: "OLED Escuro",
+            .ja: "OLED ダーク",
+            .zh: "OLED 深色",
+            .ko: "OLED 다크",
+            .ru: "OLED Тёмная",
+            .ar: "OLED داكن",
         ],
     ]
 }

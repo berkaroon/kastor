@@ -15,7 +15,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         super.init()
         popover.behavior = .transient
         popover.delegate = self
-        popover.appearance = NSAppearance(named: .aqua)
+        popover.appearance = NSAppearance(named: model.themeMode == .oledDark ? .darkAqua : .aqua)
         hostingController.sizingOptions = []
         popover.contentViewController = hostingController
 
@@ -35,6 +35,16 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         let label = L10n.string(.statusTitle, model.language)
         button.setAccessibilityLabel(label)
         button.toolTip = label
+    }
+
+    func updateTheme(_ mode: AppThemeMode) {
+        popover.appearance = NSAppearance(named: mode == .oledDark ? .darkAqua : .aqua)
+        if popover.isShown, let button = statusItem.button {
+            let view = makePopoverView(maximumHeight: maximumHeight(below: button))
+            hostingController.rootView = view
+            popover.contentViewController?.view.window?.appearance = popover.appearance
+            popover.contentViewController?.view.window?.backgroundColor = KastorTheme.canvasCreamNSColor
+        }
     }
 
     // Approved Option D ("Antik Parşömen Pano") monochrome template silhouette (18x18 pt, Y-up 100x100 space)
@@ -97,12 +107,15 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     func show() {
         guard !popover.isShown, let button = statusItem.button else { return }
+        popover.appearance = NSAppearance(named: model.themeMode == .oledDark ? .darkAqua : .aqua)
         let view = makePopoverView(maximumHeight: maximumHeight(below: button))
         hostingController.rootView = view
         popover.contentSize = view.contentSize(for: model.entries.count, isSearching: false)
         model.popoverOpenCount += 1
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         NSApp.activate()
+        popover.contentViewController?.view.window?.appearance = popover.appearance
+        popover.contentViewController?.view.window?.backgroundColor = KastorTheme.canvasCreamNSColor
         popover.contentViewController?.view.window?.makeKey()
     }
 

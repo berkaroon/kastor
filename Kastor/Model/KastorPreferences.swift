@@ -1,10 +1,18 @@
 import Foundation
 
+enum AppThemeMode: String, CaseIterable, Identifiable, Codable {
+    case creamLight
+    case oledDark
+
+    var id: String { rawValue }
+}
+
 struct KastorPreferences {
     private static let securityModeKey = "securityMode"
     private static let autoDelete24HoursKey = "autoDelete24Hours"
     private static let languageKey = "appLanguage"
     private static let sizeKey = "historySize"
+    private static let themeModeKey = "kastor.themeMode"
 
     private let defaults: UserDefaults
 
@@ -57,6 +65,19 @@ struct KastorPreferences {
         }
         nonmutating set {
             defaults.set(newValue, forKey: Self.sizeKey)
+        }
+    }
+
+    var themeMode: AppThemeMode {
+        get {
+            guard let raw = defaults.string(forKey: Self.themeModeKey),
+                  let mode = AppThemeMode(rawValue: raw) else {
+                return .creamLight
+            }
+            return mode
+        }
+        nonmutating set {
+            defaults.set(newValue.rawValue, forKey: Self.themeModeKey)
         }
     }
 }
