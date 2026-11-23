@@ -120,13 +120,56 @@ struct KastorCheckbox: View {
                     }
                 }
                 Text(label)
-                    .font(KastorTheme.font(size: 13.5, weight: .semibold))
+                    .font(KastorTheme.font(size: 13))
                     .foregroundStyle(KastorTheme.textCharcoal)
                     .lineLimit(1)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+struct SettingsCard<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(KastorTheme.font(size: 13, weight: .bold))
+                .foregroundStyle(KastorTheme.textCharcoal)
+            content
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KastorTheme.cardIvory)
+        .overlay(
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(KastorTheme.borderWarm, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+struct SwissActionButtonStyle: ButtonStyle {
+    let bg: Color
+    let fg: Color
+    var border: Color? = nil
+    var isDisabled: Bool = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(KastorTheme.font(size: 11, weight: .bold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(isDisabled ? bg.opacity(0.45) : bg.opacity(configuration.isPressed ? 0.7 : 1.0))
+            .foregroundStyle(isDisabled ? fg.opacity(0.6) : fg)
+            .overlay(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(border ?? Color.clear, lineWidth: border == nil ? 0 : 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 4))
     }
 }
 

@@ -16,7 +16,7 @@ struct SettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar
-                .frame(width: 192)
+                .frame(width: 215)
 
             Rectangle()
                 .fill(KastorTheme.borderWarm)
@@ -25,10 +25,11 @@ struct SettingsView: View {
             mainPane
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 680, height: 500)
+        .ignoresSafeArea(.container, edges: .top)
+        .frame(width: 700, height: 540)
         .background(KastorTheme.canvasCream)
         .foregroundStyle(KastorTheme.textCharcoal)
-        .tint(KastorTheme.sageAccent)
+        .tint(KastorTheme.accentWarm)
         .id(model.themeMode)
         .preferredColorScheme(model.themeMode == .oledDark ? .dark : .light)
         .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
@@ -41,7 +42,7 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Swiss Editorial Sidebar
+    // MARK: - Swiss Editorial Sidebar (Sentor ContentView parity)
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear.frame(height: 38)
@@ -113,7 +114,7 @@ struct SettingsView: View {
         } label: {
             HStack(spacing: 10) {
                 Text(title)
-                    .font(KastorTheme.font(size: 15.5, weight: .bold))
+                    .font(KastorTheme.font(size: 16.5, weight: .bold))
                     .foregroundStyle(isActive ? KastorTheme.sageAccentFg : KastorTheme.textCharcoal)
                 Spacer()
                 Image(systemName: systemImage)
@@ -121,7 +122,7 @@ struct SettingsView: View {
                     .foregroundStyle(isActive ? KastorTheme.sageAccentFg : KastorTheme.textMuted)
             }
             .padding(.horizontal, 12)
-            .frame(height: 40)
+            .frame(height: 42)
             .background(isActive ? KastorTheme.sageAccent : Color.clear)
             .contentShape(Rectangle())
         }
@@ -163,8 +164,8 @@ struct SettingsView: View {
 
     // MARK: - General Tab
     private var generalTab: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Sentor-style Sage Stats Strip
+        VStack(alignment: .leading, spacing: 16) {
+            // Sentor-style Dark Pine Stats Strip
             HStack(spacing: 0) {
                 statBlock(
                     value: "\(model.entries.count)",
@@ -200,119 +201,128 @@ struct SettingsView: View {
             }
             .frame(height: 76)
             .background(KastorTheme.sageBarBg)
-            .padding(.bottom, 14)
 
-            rowDivider
-
-            // Appearance / Theme Mode Row (Sentor segmented picker)
-            settingsRow(label: L10n.string(.settingsAppearance, lang)) {
-                Picker(
-                    "",
-                    selection: Binding(
-                        get: { model.themeMode },
-                        set: { model.setThemeMode($0) }
-                    )
-                ) {
-                    ForEach(AppThemeMode.allCases) { mode in
-                        Text(L10n.themeName(mode, lang)).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 220)
-            }
-
-            rowDivider
-
-            // Language Row
-            settingsRow(label: L10n.string(.settingsLanguage, lang)) {
-                borderedPicker(
-                    selection: Binding(
-                        get: { model.language },
-                        set: { model.setLanguage($0) }
-                    )
-                ) {
-                    ForEach(AppLanguage.allCases) { option in
-                        Text(option.displayName).tag(option)
-                    }
-                }
-            }
-
-            rowDivider
-
-            // Security Switch Row (Normal left — Sensitive right)
-            HStack(spacing: 12) {
-                HStack(spacing: 6) {
-                    Text(L10n.string(.settingsSecurity, lang))
-                        .font(KastorTheme.font(size: 13.5, weight: .bold))
+            // Card 1: General (Appearance, Language, Launch at Login)
+            SettingsCard(title: L10n.string(.tabGeneral, lang)) {
+                HStack {
+                    Text(L10n.string(.settingsAppearance, lang))
+                        .font(KastorTheme.font(size: 13))
                         .foregroundStyle(KastorTheme.textCharcoal)
-                    InfoTipButton(text: L10n.string(.securityInfo, lang), themeMode: model.themeMode)
-                }
-
-                Spacer()
-
-                HStack(spacing: 8) {
-                    Text(L10n.string(.securityNormal, lang))
-                        .font(KastorTheme.font(size: 12.5, weight: model.securityMode == .normal ? .bold : .regular))
-                        .foregroundStyle(model.securityMode == .normal ? KastorTheme.textCharcoal : KastorTheme.textMuted)
-
-                    Toggle("", isOn: Binding(
-                        get: { model.securityMode == .sensitive },
-                        set: { model.setSecurityMode($0 ? .sensitive : .normal) }
-                    ))
-                    .toggleStyle(.switch)
+                    Spacer()
+                    Picker(
+                        "",
+                        selection: Binding(
+                            get: { model.themeMode },
+                            set: { model.setThemeMode($0) }
+                        )
+                    ) {
+                        ForEach(AppThemeMode.allCases) { mode in
+                            Text(L10n.themeName(mode, lang)).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
                     .labelsHidden()
-                    .tint(KastorTheme.sageAccent)
-
-                    Text(L10n.string(.securitySensitive, lang))
-                        .font(KastorTheme.font(size: 12.5, weight: model.securityMode == .sensitive ? .bold : .regular))
-                        .foregroundStyle(model.securityMode == .sensitive ? KastorTheme.textCharcoal : KastorTheme.textMuted)
+                    .frame(width: 220)
                 }
-            }
-            .padding(.vertical, 12)
 
-            rowDivider
+                HStack {
+                    Text(L10n.string(.settingsLanguage, lang))
+                        .font(KastorTheme.font(size: 13))
+                        .foregroundStyle(KastorTheme.textCharcoal)
+                    Spacer()
+                    Picker(
+                        "",
+                        selection: Binding(
+                            get: { model.language },
+                            set: { model.setLanguage($0) }
+                        )
+                    ) {
+                        ForEach(AppLanguage.allCases) { option in
+                            Text(option.displayName).tag(option)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .frame(width: 170)
+                }
 
-            // History Size Row
-            settingsRow(label: L10n.string(.settingsLimit, lang)) {
-                borderedPicker(
-                    selection: Binding(
-                        get: { model.historySize },
-                        set: { model.setHistorySize($0) }
+                VStack(alignment: .leading, spacing: 6) {
+                    KastorCheckbox(
+                        label: L10n.string(.settingsLogin, lang),
+                        isOn: Binding(
+                            get: { launchAtLogin },
+                            set: { updateLaunchAtLogin($0) }
+                        )
                     )
-                ) {
-                    ForEach(AppModel.historySizes, id: \.self) { size in
-                        Text(size.formatted()).tag(size)
+                    if let loginMessageKey {
+                        Text(L10n.string(loginMessageKey, lang))
+                            .font(KastorTheme.font(size: 11.5))
+                            .foregroundStyle(KastorTheme.textMuted)
+                            .padding(.leading, 24)
                     }
                 }
             }
 
-            rowDivider
+            // Card 2: Security & History (Security switch, History limit, Shortcut)
+            SettingsCard(title: L10n.string(.settingsSecurity, lang)) {
+                HStack {
+                    HStack(spacing: 6) {
+                        Text(L10n.string(.settingsSecurity, lang))
+                            .font(KastorTheme.font(size: 13))
+                            .foregroundStyle(KastorTheme.textCharcoal)
+                        InfoTipButton(text: L10n.string(.securityInfo, lang), themeMode: model.themeMode)
+                    }
 
-            // Shortcut Row
-            settingsRow(label: L10n.string(.settingsShortcut, lang)) {
-                KeyboardShortcuts.Recorder(for: .togglePopover)
-            }
+                    Spacer()
 
-            rowDivider
+                    HStack(spacing: 8) {
+                        Text(L10n.string(.securityNormal, lang))
+                            .font(KastorTheme.font(size: 12.5, weight: model.securityMode == .normal ? .bold : .regular))
+                            .foregroundStyle(model.securityMode == .normal ? KastorTheme.textCharcoal : KastorTheme.textMuted)
 
-            // Launch at Login Checkbox Row
-            VStack(alignment: .leading, spacing: 6) {
-                KastorCheckbox(
-                    label: L10n.string(.settingsLogin, lang),
-                    isOn: Binding(
-                        get: { launchAtLogin },
-                        set: { updateLaunchAtLogin($0) }
-                    )
-                )
-                if let loginMessageKey {
-                    Text(L10n.string(loginMessageKey, lang))
-                        .font(KastorTheme.font(size: 11.5))
-                        .foregroundStyle(KastorTheme.textMuted)
-                        .padding(.leading, 24)
+                        Toggle("", isOn: Binding(
+                            get: { model.securityMode == .sensitive },
+                            set: { model.setSecurityMode($0 ? .sensitive : .normal) }
+                        ))
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                        .tint(KastorTheme.accentWarm)
+
+                        Text(L10n.string(.securitySensitive, lang))
+                            .font(KastorTheme.font(size: 12.5, weight: model.securityMode == .sensitive ? .bold : .regular))
+                            .foregroundStyle(model.securityMode == .sensitive ? KastorTheme.textCharcoal : KastorTheme.textMuted)
+                    }
+                }
+
+                HStack {
+                    Text(L10n.string(.settingsLimit, lang))
+                        .font(KastorTheme.font(size: 13))
+                        .foregroundStyle(KastorTheme.textCharcoal)
+                    Spacer()
+                    Picker(
+                        "",
+                        selection: Binding(
+                            get: { model.historySize },
+                            set: { model.setHistorySize($0) }
+                        )
+                    ) {
+                        ForEach(AppModel.historySizes, id: \.self) { size in
+                            Text(size.formatted()).tag(size)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .frame(width: 170)
+                }
+
+                HStack {
+                    Text(L10n.string(.settingsShortcut, lang))
+                        .font(KastorTheme.font(size: 13))
+                        .foregroundStyle(KastorTheme.textCharcoal)
+                    Spacer()
+                    KeyboardShortcuts.Recorder(for: .togglePopover)
                 }
             }
-            .padding(.vertical, 14)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 20)
@@ -322,8 +332,8 @@ struct SettingsView: View {
     private var deleteTab: some View {
         let matchingCount = model.countForDelete(selectedRange)
 
-        return VStack(alignment: .leading, spacing: 0) {
-            // Sentor-style Sage Stats Strip for Deletion Preview
+        return VStack(alignment: .leading, spacing: 16) {
+            // Sentor-style Dark Pine Stats Strip for Deletion Preview
             HStack(spacing: 0) {
                 statBlock(
                     value: "\(matchingCount)",
@@ -354,128 +364,117 @@ struct SettingsView: View {
             }
             .frame(height: 76)
             .background(KastorTheme.sageBarBg)
-            .padding(.bottom, 14)
 
-            rowDivider
-
-            // 24h Auto Delete Row
-            HStack(spacing: 8) {
-                KastorCheckbox(
-                    label: L10n.string(.settingsAutoDelete24h, lang),
-                    isOn: Binding(
-                        get: { model.autoDelete24Hours },
-                        set: { model.setAutoDelete24Hours($0) }
+            // Card 1: 24h Auto-Delete Retention
+            SettingsCard(title: L10n.string(.tabDelete, lang)) {
+                HStack(spacing: 8) {
+                    KastorCheckbox(
+                        label: L10n.string(.settingsAutoDelete24h, lang),
+                        isOn: Binding(
+                            get: { model.autoDelete24Hours },
+                            set: { model.setAutoDelete24Hours($0) }
+                        )
                     )
-                )
-                InfoTipButton(text: L10n.string(.autoDelete24hInfo, lang), themeMode: model.themeMode)
-                Spacer()
+                    InfoTipButton(text: L10n.string(.autoDelete24hInfo, lang), themeMode: model.themeMode)
+                    Spacer()
+                }
             }
-            .padding(.vertical, 12)
 
-            rowDivider
+            // Card 2: Range Selection & Delete CTA
+            SettingsCard(title: L10n.string(.deleteRangeHeader, lang)) {
+                VStack(spacing: 0) {
+                    ForEach(Array(DeleteRange.allCases.enumerated()), id: \.element.id) { index, range in
+                        let count = model.countForDelete(range)
+                        let isSelected = selectedRange == range
 
-            // Range Header
-            Text(L10n.string(.deleteRangeHeader, lang).uppercased())
-                .font(KastorTheme.mono(size: 11))
-                .foregroundStyle(KastorTheme.textMuted)
-                .padding(.top, 14)
-                .padding(.bottom, 8)
+                        if index > 0 {
+                            Rectangle()
+                                .fill(KastorTheme.borderWarm)
+                                .frame(height: 1)
+                        }
 
-            // Range Options List (sharp Swiss bordered table)
-            VStack(spacing: 0) {
-                ForEach(Array(DeleteRange.allCases.enumerated()), id: \.element.id) { index, range in
-                    let count = model.countForDelete(range)
-                    let isSelected = selectedRange == range
+                        Button {
+                            selectedRange = range
+                            deleteFeedback = nil
+                        } label: {
+                            HStack(spacing: 10) {
+                                ZStack {
+                                    Rectangle()
+                                        .fill(isSelected ? KastorTheme.sageAccent : KastorTheme.cardIvory)
+                                        .frame(width: 16, height: 16)
+                                        .overlay(
+                                            Rectangle()
+                                                .stroke(isSelected ? KastorTheme.sageAccent : KastorTheme.gridStrong, lineWidth: 1.2)
+                                        )
+                                    if isSelected {
+                                        Image(systemName: "checkmark")
+                                            .font(.system(size: 10, weight: .bold))
+                                            .foregroundStyle(KastorTheme.sageAccentFg)
+                                    }
+                                }
 
-                    if index > 0 {
-                        rowDivider
+                                Text(rangeLabel(range))
+                                    .font(KastorTheme.font(size: 13, weight: isSelected ? .bold : .regular))
+                                    .foregroundStyle(KastorTheme.textCharcoal)
+
+                                Spacer()
+
+                                Text(L10n.itemCount(count, lang))
+                                    .font(KastorTheme.mono(size: 11.5))
+                                    .foregroundStyle(KastorTheme.textMuted)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
+                            .background(isSelected ? KastorTheme.surfaceLinen : KastorTheme.cardIvory)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
+                }
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(KastorTheme.borderWarm, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                Text(L10n.string(.deletePinnedNote, lang))
+                    .font(KastorTheme.font(size: 11.5))
+                    .foregroundStyle(KastorTheme.textMuted)
+
+                HStack(spacing: 12) {
+                    if let deleteFeedback {
+                        Text(deleteFeedback)
+                            .font(KastorTheme.font(size: 12, weight: .bold))
+                            .foregroundStyle(KastorTheme.sageAccent)
+                    } else if matchingCount == 0 {
+                        Text(L10n.string(.deleteEmptyHint, lang))
+                            .font(KastorTheme.font(size: 12))
+                            .foregroundStyle(KastorTheme.textMuted)
+                    }
+
+                    Spacer()
 
                     Button {
-                        selectedRange = range
-                        deleteFeedback = nil
+                        confirmingDelete = true
                     } label: {
-                        HStack(spacing: 10) {
-                            ZStack {
-                                Rectangle()
-                                    .fill(isSelected ? KastorTheme.sageAccent : KastorTheme.cardIvory)
-                                    .frame(width: 16, height: 16)
-                                    .overlay(
-                                        Rectangle()
-                                            .stroke(isSelected ? KastorTheme.sageAccent : KastorTheme.gridStrong, lineWidth: 1.2)
-                                    )
-                                if isSelected {
-                                    Image(systemName: "checkmark")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .foregroundStyle(KastorTheme.sageAccentFg)
-                                }
-                            }
-
-                            Text(rangeLabel(range))
-                                .font(KastorTheme.font(size: 13.5, weight: isSelected ? .bold : .regular))
-                                .foregroundStyle(KastorTheme.textCharcoal)
-
-                            Spacer()
-
-                            Text(L10n.itemCount(count, lang))
-                                .font(KastorTheme.mono(size: 11.5))
-                                .foregroundStyle(KastorTheme.textMuted)
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 11, weight: .bold))
+                            Text(L10n.string(.deleteButton, lang))
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(isSelected ? KastorTheme.surfaceLinen : KastorTheme.cardIvory)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                }
-            }
-            .overlay(
-                Rectangle()
-                    .stroke(KastorTheme.borderWarm, lineWidth: 1)
-            )
-
-            Text(L10n.string(.deletePinnedNote, lang))
-                .font(KastorTheme.font(size: 11.5))
-                .foregroundStyle(KastorTheme.textMuted)
-                .padding(.top, 8)
-
-            rowDivider
-                .padding(.top, 14)
-
-            // Bottom Action Bar
-            HStack(spacing: 12) {
-                if let deleteFeedback {
-                    Text(deleteFeedback)
-                        .font(KastorTheme.font(size: 12, weight: .bold))
-                        .foregroundStyle(KastorTheme.sageAccent)
-                } else if matchingCount == 0 {
-                    Text(L10n.string(.deleteEmptyHint, lang))
-                        .font(KastorTheme.font(size: 12))
-                        .foregroundStyle(KastorTheme.textMuted)
-                }
-
-                Spacer()
-
-                Button {
-                    confirmingDelete = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 11.5, weight: .bold))
-                        Text(L10n.string(.deleteButton, lang))
-                    }
-                }
-                .buttonStyle(
-                    KastorActionButtonStyle(
-                        bg: KastorTheme.deleteRoseBg,
-                        fg: KastorTheme.deleteRoseFg,
-                        border: KastorTheme.deleteRoseFg.opacity(0.35),
-                        isDisabled: matchingCount == 0
+                    .buttonStyle(
+                        SwissActionButtonStyle(
+                            bg: KastorTheme.deleteRoseBg,
+                            fg: KastorTheme.deleteRoseFg,
+                            border: KastorTheme.deleteRoseFg.opacity(0.35),
+                            isDisabled: matchingCount == 0
+                        )
                     )
-                )
-                .disabled(matchingCount == 0)
+                    .disabled(matchingCount == 0)
+                }
+                .padding(.top, 2)
             }
-            .padding(.top, 14)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 20)
@@ -511,43 +510,6 @@ struct SettingsView: View {
         Rectangle()
             .fill(KastorTheme.sageBarDivider)
             .frame(width: 1, height: 42)
-    }
-
-    private func settingsRow<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: 12) {
-            Text(label)
-                .font(KastorTheme.font(size: 13.5, weight: .bold))
-                .foregroundStyle(KastorTheme.textCharcoal)
-            Spacer()
-            content()
-        }
-        .padding(.vertical, 12)
-    }
-
-    private func borderedPicker<SelectionValue: Hashable, Content: View>(
-        selection: Binding<SelectionValue>,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        Picker("", selection: selection) {
-            content()
-        }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .font(KastorTheme.font(size: 12.5, weight: .semibold))
-        .frame(minWidth: 160, alignment: .leading)
-        .padding(.horizontal, 10)
-        .frame(height: 32)
-        .background(KastorTheme.cardIvory)
-        .overlay(
-            Rectangle()
-                .stroke(KastorTheme.gridStrong, lineWidth: 1)
-        )
-    }
-
-    private var rowDivider: some View {
-        Rectangle()
-            .fill(KastorTheme.borderWarm)
-            .frame(height: 1)
     }
 
     private func rangeLabel(_ range: DeleteRange) -> String {
