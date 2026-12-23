@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        LoginItemService.enableByDefaultIfNeeded()
         let model = AppModel()
         self.model = model
         statusBar = StatusBarController(model: model)
